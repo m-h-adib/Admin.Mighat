@@ -1,6 +1,17 @@
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 
-export type Pathname = "/" | "/login" | "/admin" | `/admin/${string}`;
+export type Pathname =
+  | "/"
+  | "/login"
+  | "/works"
+  | `/works?${string}`
+  | `/works/${string}`
+  | "/submit"
+  | `/submit?${string}`
+  | "/results"
+  | "/profile"
+  | "/admin"
+  | `/admin/${string}`;
 
 export type Href = Pathname | { pathname: Pathname; hash?: string };
 

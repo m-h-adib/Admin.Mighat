@@ -261,7 +261,7 @@ export function BannerSettings({ site, canEdit }: { site: SiteSettings; canEdit:
       title="نوار اطلاع‌رسانی"
       description="نوار باریکی بالای همه صفحه‌های سایت؛ برای تمدید مهلت، اعلام نتایج یا خبرهای فوری."
     >
-      <div>
+      <div className="min-w-0">
         <p className="mb-2 text-caption font-medium text-ink">پیش‌نمایش</p>
         <div
           className={cn(
@@ -272,7 +272,9 @@ export function BannerSettings({ site, canEdit }: { site: SiteSettings; canEdit:
           <Megaphone className="size-4 shrink-0" aria-hidden />
           <span className="truncate">{text || "متن نوار"}</span>
           {label && (
-            <span className="shrink-0 font-bold underline underline-offset-4">{label}</span>
+            <span className="max-w-1/2 shrink-0 truncate font-bold underline underline-offset-4">
+              {label}
+            </span>
           )}
         </div>
       </div>

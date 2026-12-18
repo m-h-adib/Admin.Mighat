@@ -9,14 +9,19 @@ import { useActionRunner } from "@/components/admin/use-action";
 import { formatDigits } from "@/lib/admin/format";
 import { weightedScore } from "@/lib/admin/scoring";
 import {
-  type Criterion,
   type ID,
   type JudgeAssignment,
+  type JudgingForm,
   type ReviewStatus,
   type SubmissionKind,
 } from "@/lib/admin/types";
 import { quickStatus, scoreAction } from "@/features/admin/submissions/actions";
 import { ReviewDialog } from "@/features/admin/submissions/dialogs";
+import {
+  initialSheet,
+  JudgingFields,
+  type SheetValues,
+} from "@/features/admin/judging-forms/JudgingFields";
 
 export function StatusActions({
   kind,
@@ -65,54 +70,20 @@ export function StatusActions({
 export function ScoreForm({
   kind,
   id,
-  criteria,
+  form,
   current,
 }: {
   kind: SubmissionKind;
   id: ID;
-  criteria: Criterion[];
+  form: JudgingForm;
   current?: JudgeAssignment;
 }) {
-  const [scores, setScores] = useState<Record<string, number>>(() =>
-    Object.fromEntries(
-      criteria.map((criterion) => [criterion.id, current?.scores?.[criterion.id] ?? 5]),
-    ),
-  );
-  const total = weightedScore(criteria, scores);
+  const [values, setValues] = useState<SheetValues>(() => initialSheet(form.fields, current));
+  const total = weightedScore(form.fields, values.scores);
 
   return (
-    <ActionForm action={scoreAction.bind(null, kind, id)} className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-4">
-        {criteria.map((criterion) => (
-          <li key={criterion.id}>
-            <label className="flex flex-col gap-2">
-              <span className="flex items-baseline justify-between gap-3 text-caption">
-                <span className="font-medium text-ink">{criterion.title}</span>
-                <span className="text-ink-muted">
-                  وزن {formatDigits(criterion.weight)}٪ ·{" "}
-                  <b className="text-sm text-ink tabular-nums">
-                    {formatDigits(scores[criterion.id] ?? 0)}
-                  </b>{" "}
-                  از ۱۰
-                </span>
-              </span>
-              <input
-                type="range"
-                name={`scores.${criterion.id}`}
-                min={0}
-                max={10}
-                step={1}
-                value={scores[criterion.id]}
-                onChange={(event) =>
-                  setScores((list) => ({ ...list, [criterion.id]: Number(event.target.value) }))
-                }
-                className="h-2 w-full cursor-pointer accent-teal"
-                style={{ direction: "rtl" }}
-              />
-            </label>
-          </li>
-        ))}
-      </ul>
+    <ActionForm action={scoreAction.bind(null, kind, id)} className="flex flex-col gap-5">
+      <JudgingFields fields={form.fields} values={values} onChange={setValues} />
       <Field
         label="نظر داور (اختیاری)"
         name="comment"

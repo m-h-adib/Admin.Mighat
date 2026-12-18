@@ -1,4 +1,5 @@
 import { db } from "@/lib/admin/store";
+import { provinces } from "@/lib/admin/seed/provinces";
 import { matcher, paginate } from "@/lib/admin/api/util";
 import {
   type ID,
@@ -72,7 +73,6 @@ export async function updateParticipant(
 }
 
 export async function listProvinces(): Promise<string[]> {
-  return [...new Set(db.participants.map((person) => person.province))].sort((a, b) =>
-    a.localeCompare(b, "fa"),
-  );
+  const names = new Set([...provinces, ...db.participants.map((person) => person.province)]);
+  return [...names].sort((a, b) => a.localeCompare(b, "fa"));
 }

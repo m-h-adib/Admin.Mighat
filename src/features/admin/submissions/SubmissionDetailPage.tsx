@@ -7,12 +7,15 @@ import { requirePermission } from "@/lib/admin/session";
 import { getFestival } from "@/lib/admin/api/festival";
 import { getAdjacent, getSubmission } from "@/lib/admin/api/submissions";
 import { listStaffNames } from "@/lib/admin/api/access";
+import { getJudgingForm, judgingFormFor } from "@/lib/admin/api/judging-forms";
+import { weightShares } from "@/lib/admin/scoring";
 import {
   editionName,
   kindLabels,
   reviewHints,
   reviewLabels,
   sectionLabels,
+  yesNoLabels,
 } from "@/lib/admin/labels";
 import {
   formatDateTime,
@@ -59,7 +62,42 @@ export async function SubmissionDetailPage({ kind, id, searchParams }: Props) {
     viewer,
     festival.currentEditionId,
   );
-  const [adjacent, names] = await Promise.all([getAdjacent(query, id), listStaffNames()]);
+  const scoredSheets = submission.assignments.filter(
+    (assignment) => assignment.total !== undefined,
+  );
+  const [adjacent, names, form, usedForm] = await Promise.all([
+    getAdjacent(query, id),
+    listStaffNames(),
+    judgingFormFor(submission),
+    scoredSheets[0]?.formId ? getJudgingForm(scoredSheets[0].formId) : undefined,
+  ]);
+  const sheetForm = usedForm ?? form;
+  const shares = sheetForm ? weightShares(sheetForm.fields) : {};
+  const notes = submission.assignments.flatMap((assignment) => [
+    ...(sheetForm?.fields ?? []).flatMap((field) => {
+      const text = field.type === "text" ? assignment.answers?.[field.id] : undefined;
+      return text
+        ? [
+            {
+              key: `${assignment.judgeId}-${field.id}`,
+              judgeId: assignment.judgeId,
+              title: field.title,
+              text,
+            },
+          ]
+        : [];
+    }),
+    ...(assignment.comment
+      ? [
+          {
+            key: `${assignment.judgeId}-comment`,
+            judgeId: assignment.judgeId,
+            title: "",
+            text: assignment.comment,
+          },
+        ]
+      : []),
+  ]);
 
   const now = renderTime();
   const listQuery = toQueryString(params);
@@ -157,95 +195,117 @@ export async function SubmissionDetailPage({ kind, id, searchParams }: Props) {
                 icon={Gavel}
                 title="داوری شما"
                 description={
-                  mine?.total !== undefined
-                    ? "امتیاز شما ثبت شده؛ تا پایان داوری می‌توانید آن را تغییر دهید."
-                    : "به هر معیار از ۰ تا ۱۰ امتیاز دهید."
+                  !form
+                    ? undefined
+                    : mine?.total !== undefined
+                      ? "امتیاز شما ثبت شده؛ تا پایان داوری می‌توانید آن را تغییر دهید."
+                      : `فرم «${form.name}» را پر کنید.`
                 }
               />
               <div className="px-5 pt-4 pb-5">
-                <ScoreForm kind={kind} id={id} criteria={festival.criteria[kind]} current={mine} />
+                {form ? (
+                  <ScoreForm kind={kind} id={id} form={form} current={mine} />
+                ) : (
+                  <p className="text-caption text-ink-muted">
+                    برای این بخش فرم داوری تعریف نشده است؛ با دبیرخانه تماس بگیرید.
+                  </p>
+                )}
               </div>
             </Card>
           )}
 
-          {canReview &&
-            submission.assignments.some((assignment) => assignment.total !== undefined) && (
-              <Card className="overflow-hidden">
-                <CardHeader
-                  title="کارنامه داوری"
-                  description={`میانگین: ${submission.score !== undefined ? formatDigits(submission.score) : "—"} از ۱۰۰`}
-                />
-                <div className="mt-3 overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-canvas/70 text-2xs text-ink-muted">
-                        <th scope="col" className="px-5 py-2 text-start font-bold">
-                          معیار
-                        </th>
-                        {submission.assignments.map((assignment) => (
-                          <th
-                            key={assignment.judgeId}
-                            scope="col"
-                            className="px-3 py-2 text-center font-bold whitespace-nowrap"
-                          >
-                            {names.get(assignment.judgeId)}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {festival.criteria[kind].map((criterion) => (
-                        <tr key={criterion.id} className="border-t border-line">
-                          <th scope="row" className="px-5 py-2.5 text-start font-normal text-ink">
-                            {criterion.title}{" "}
-                            <span className="text-2xs text-ink-muted">
-                              ({formatDigits(criterion.weight)}٪)
-                            </span>
-                          </th>
-                          {submission.assignments.map((assignment) => (
-                            <td
-                              key={assignment.judgeId}
-                              className="px-3 py-2.5 text-center tabular-nums"
-                            >
-                              {assignment.scores?.[criterion.id] !== undefined
-                                ? formatDigits(assignment.scores[criterion.id]!)
-                                : "—"}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                      <tr className="border-t border-line bg-canvas/50 font-bold">
-                        <th scope="row" className="px-5 py-2.5 text-start">
-                          جمع (از ۱۰۰)
-                        </th>
-                        {submission.assignments.map((assignment) => (
-                          <td
-                            key={assignment.judgeId}
-                            className="px-3 py-2.5 text-center tabular-nums"
-                          >
-                            {assignment.total !== undefined ? formatDigits(assignment.total) : "—"}
-                          </td>
-                        ))}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                {submission.assignments.some((assignment) => assignment.comment) && (
-                  <ul className="flex flex-col gap-2 border-t border-line px-5 py-4">
-                    {submission.assignments
-                      .filter((assignment) => assignment.comment)
-                      .map((assignment) => (
-                        <li
+          {canReview && sheetForm && scoredSheets.length > 0 && (
+            <Card className="overflow-hidden">
+              <CardHeader
+                title="کارنامه داوری"
+                description={`میانگین: ${submission.score !== undefined ? formatDigits(submission.score) : "—"} از ۱۰۰ · ${sheetForm.name}`}
+              />
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-canvas/70 text-2xs text-ink-muted">
+                      <th scope="col" className="px-5 py-2 text-start font-bold">
+                        معیار
+                      </th>
+                      {submission.assignments.map((assignment) => (
+                        <th
                           key={assignment.judgeId}
-                          className="text-caption leading-loose text-ink"
+                          scope="col"
+                          className="px-3 py-2 text-center font-bold whitespace-nowrap"
                         >
-                          <b>{names.get(assignment.judgeId)}:</b> {assignment.comment}
-                        </li>
+                          {names.get(assignment.judgeId)}
+                        </th>
                       ))}
-                  </ul>
-                )}
-              </Card>
-            )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sheetForm.fields.map((field) =>
+                      field.type === "text" ? null : (
+                        <tr key={field.id} className="border-t border-line">
+                          <th scope="row" className="px-5 py-2.5 text-start font-normal text-ink">
+                            {field.title}{" "}
+                            {field.type === "score" && (
+                              <span className="text-2xs text-ink-muted">
+                                (از {formatDigits(field.max)} · سهم{" "}
+                                {formatDigits(shares[field.id] ?? 0)}٪)
+                              </span>
+                            )}
+                          </th>
+                          {submission.assignments.map((assignment) => {
+                            const value =
+                              field.type === "score"
+                                ? assignment.scores?.[field.id]
+                                : assignment.answers?.[field.id];
+                            return (
+                              <td
+                                key={assignment.judgeId}
+                                className={cn(
+                                  "px-3 py-2.5 text-center",
+                                  field.type === "score" ? "tabular-nums" : "text-caption",
+                                )}
+                              >
+                                {value === undefined
+                                  ? "—"
+                                  : field.type === "score"
+                                    ? formatDigits(value)
+                                    : field.type === "yesno"
+                                      ? yesNoLabels[value]
+                                      : value}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ),
+                    )}
+                    <tr className="border-t border-line bg-canvas/50 font-bold">
+                      <th scope="row" className="px-5 py-2.5 text-start">
+                        جمع (از ۱۰۰)
+                      </th>
+                      {submission.assignments.map((assignment) => (
+                        <td
+                          key={assignment.judgeId}
+                          className="px-3 py-2.5 text-center tabular-nums"
+                        >
+                          {assignment.total !== undefined ? formatDigits(assignment.total) : "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              {notes.length > 0 && (
+                <ul className="flex flex-col gap-3 border-t border-line px-5 py-4">
+                  {notes.map((note) => (
+                    <li key={note.key} className="text-caption leading-loose text-ink">
+                      <b>{names.get(note.judgeId)}</b>
+                      {note.title && <span className="text-ink-muted"> · {note.title}</span>}:{" "}
+                      {note.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-21">

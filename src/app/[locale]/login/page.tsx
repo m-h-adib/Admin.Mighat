@@ -7,6 +7,7 @@ import { roleHome } from "@/lib/auth/roles";
 import { getSession } from "@/lib/auth/session";
 import { siteHref } from "@/lib/env";
 import { getViewer } from "@/lib/admin/session";
+import { getParticipant } from "@/lib/panel/session";
 import { GirihPattern } from "@/components/ornaments/GirihPattern";
 import { Star8Gem } from "@/components/ornaments/Star8";
 import { Wordmark } from "@/components/ornaments/Wordmark";
@@ -19,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage() {
   const session = await getSession();
-  if (session?.role === "participant") await redirect(roleHome.participant);
+  if (session?.role === "participant" && (await getParticipant()))
+    await redirect(roleHome.participant);
   if (session?.role === "admin" && (await getViewer())) await redirect(roleHome.admin);
 
   const [locale, t, tCommon] = await Promise.all([

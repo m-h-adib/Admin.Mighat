@@ -5,11 +5,13 @@ import { roleHome, type Role } from "@/lib/auth/roles";
 
 const SESSION_COOKIE = "miqat-role";
 
-export type Session = { role: "participant" } | { role: "admin"; userId: string };
+export type Session =
+  { role: "participant"; participantId: string } | { role: "admin"; userId: string };
 
 export const getSession = cache(async (): Promise<Session | null> => {
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (value === "participant") return { role: "participant" };
+  if (value?.startsWith("participant:") && value.length > 12)
+    return { role: "participant", participantId: value.slice(12) };
   if (value?.startsWith("admin:") && value.length > 6)
     return { role: "admin", userId: value.slice(6) };
   return null;
@@ -18,7 +20,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function writeSession(session: Session) {
   (await cookies()).set(
     SESSION_COOKIE,
-    session.role === "admin" ? `admin:${session.userId}` : session.role,
+    session.role === "admin" ? `admin:${session.userId}` : `participant:${session.participantId}`,
     {
       httpOnly: true,
       sameSite: "lax",

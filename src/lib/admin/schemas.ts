@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { categoryIds } from "@/types/domain";
 import { isNationalId, latinDigits } from "@/lib/digits";
-import { channelKeys, homeSections, reviewStatuses, timerScopes } from "@/lib/admin/types";
+import {
+  channelKeys,
+  homeSections,
+  reviewStatuses,
+  scoreScales,
+  timerScopes,
+  type JudgingForm,
+} from "@/lib/admin/types";
 
 z.config(z.locales.fa());
 
@@ -80,10 +87,81 @@ export const reviewSchema = z
     message: "دلیل رد را بنویسید یا انتخاب کنید.",
   });
 
-export const scoreSchema = z.object({
-  scores: z.record(z.string(), number(0, 10)),
-  comment: optional(1000),
-});
+const fieldBase = {
+  id: z.string().regex(/^[\w-]{1,40}$/),
+  title: text("عنوان", 200),
+  hint: optional(300),
+};
+
+const formField = z.discriminatedUnion("type", [
+  z.object({
+    ...fieldBase,
+    type: z.literal("score"),
+    weight: number(1, 100),
+    max: z.literal([...scoreScales]),
+  }),
+  z.object({ ...fieldBase, type: z.literal("yesno"), required: z.boolean() }),
+  z.object({
+    ...fieldBase,
+    type: z.literal("choice"),
+    required: z.boolean(),
+    options: z
+      .array(z.string().trim().max(120, "هر گزینه حداکثر ۱۲۰ نویسه باشد."))
+      .transform((options) => [...new Set(options.filter(Boolean))])
+      .pipe(z.array(z.string()).min(2, "دست‌کم دو گزینه بنویسید.").max(12, "حداکثر ۱۲ گزینه.")),
+  }),
+  z.object({ ...fieldBase, type: z.literal("text"), required: z.boolean() }),
+]);
+
+export const judgingFormSchema = z
+  .object({
+    name: text("نام فرم", 120),
+    kind: z.enum(["art", "science"]),
+    isDefault: z.boolean(),
+    sections: z.array(z.string()).default([]),
+    fields: z.array(formField).max(40, "حداکثر ۴۰ پرسش در یک فرم."),
+  })
+  .refine((form) => form.fields.some((field) => field.type === "score"), {
+    path: ["fields"],
+    message: "دست‌کم یک معیار امتیازی لازم است؛ امتیاز نهایی از همین معیارها به دست می‌آید.",
+  })
+  .refine((form) => new Set(form.fields.map((field) => field.id)).size === form.fields.length, {
+    path: ["fields"],
+    message: "شناسه پرسش‌ها تکراری است؛ صفحه را دوباره بارگذاری کنید.",
+  })
+  .transform((form) => (form.isDefault ? { ...form, sections: [] } : form));
+
+export type JudgingFormInput = z.output<typeof judgingFormSchema>;
+
+export function scoreSheetSchema(form: JudgingForm) {
+  const scores: Record<string, z.ZodType> = {};
+  const answers: Record<string, z.ZodType> = {};
+  for (const field of form.fields) {
+    if (field.type === "score") {
+      scores[field.id] = number(0, field.max);
+      continue;
+    }
+    const answer =
+      field.type === "text"
+        ? z
+            .string({ error: "پاسخ این پرسش را بنویسید." })
+            .trim()
+            .min(1, "پاسخ این پرسش را بنویسید.")
+            .max(2000, "حداکثر ۲۰۰۰ نویسه مجاز است.")
+        : z.enum(field.type === "yesno" ? ["yes", "no"] : field.options, {
+            error: "یک گزینه را انتخاب کنید.",
+          });
+    answers[field.id] = z.preprocess(
+      (value) => (typeof value === "string" && !value.trim() ? undefined : value),
+      field.required ? answer : answer.optional(),
+    );
+  }
+  return z.object({
+    scores: z.preprocess((value) => value ?? {}, z.object(scores)),
+    answers: z.preprocess((value) => value ?? {}, z.object(answers)),
+    comment: optional(1000),
+  });
+}
 
 export const participantSchema = z.object({
   firstName: text("نام", 60),

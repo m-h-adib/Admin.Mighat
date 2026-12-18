@@ -22,7 +22,15 @@ export function useToast(): Notify {
 
 let nextId = 0;
 
-export function Toaster({ children }: { children: ReactNode }) {
+export function Toaster({
+  children,
+  label = "اعلان",
+  closeLabel = "بستن",
+}: {
+  children: ReactNode;
+  label?: string;
+  closeLabel?: string;
+}) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const notify = useCallback<Notify>((toast) => {
@@ -33,7 +41,7 @@ export function Toaster({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext value={notify}>
-      <ToastPrimitive.Provider swipeDirection="down" duration={4500} label="اعلان">
+      <ToastPrimitive.Provider swipeDirection="down" duration={4500} label={label}>
         {children}
         {toasts.map((toast) => (
           <ToastPrimitive.Root
@@ -64,14 +72,14 @@ export function Toaster({ children }: { children: ReactNode }) {
               )}
             </div>
             <ToastPrimitive.Close
-              aria-label="بستن"
+              aria-label={closeLabel}
               className="absolute end-2.5 top-2.5 flex size-7 items-center justify-center rounded-md text-sage hover:bg-green-900/6 hover:text-ink"
             >
               <X className="size-4" aria-hidden />
             </ToastPrimitive.Close>
           </ToastPrimitive.Root>
         ))}
-        <ToastPrimitive.Viewport className="pointer-events-none fixed inset-x-4 bottom-4 z-100 flex flex-col gap-2 outline-none sm:inset-x-auto sm:end-5 sm:bottom-5 sm:w-96" />
+        <ToastPrimitive.Viewport className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-100 flex flex-col gap-2 outline-none sm:inset-x-auto sm:end-5 sm:w-96 lg:bottom-[calc(1.25rem+var(--action-bar,0rem))]" />
       </ToastPrimitive.Provider>
     </ToastContext>
   );

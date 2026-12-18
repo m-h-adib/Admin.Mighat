@@ -4,7 +4,8 @@ import { type Rank } from "@/types/domain";
 import { authorize } from "@/lib/admin/session";
 import { can } from "@/lib/admin/permissions";
 import { denied, missing, parseForm, revalidateAdmin } from "@/lib/admin/forms";
-import { reviewSchema, scoreSchema } from "@/lib/admin/schemas";
+import { reviewSchema, scoreSheetSchema } from "@/lib/admin/schemas";
+import { judgingFormFor } from "@/lib/admin/api/judging-forms";
 import { reviewLabels } from "@/lib/admin/labels";
 import { formatNumber } from "@/lib/admin/format";
 import {
@@ -83,9 +84,15 @@ export async function scoreAction(
   if (submission.status === "pending" || submission.status === "rejected") {
     return { ok: false, message: "فقط موارد پذیرفته‌شده داوری می‌شوند." };
   }
-  const parsed = parseForm(scoreSchema, formData);
+  const form = await judgingFormFor(submission);
+  if (!form) return { ok: false, message: "برای این بخش فرم داوری تعریف نشده است." };
+  const parsed = parseForm(scoreSheetSchema(form), formData);
   if (!parsed.ok) return parsed.result;
-  await scoreSubmission(id, viewer.id, parsed.data.scores, parsed.data.comment);
+  await scoreSubmission(id, viewer.id, form, {
+    scores: parsed.data.scores as Record<ID, number>,
+    answers: parsed.data.answers as Record<ID, string | undefined>,
+    comment: parsed.data.comment,
+  });
   revalidateAdmin();
   return { ok: true, message: "امتیاز شما ثبت شد." };
 }

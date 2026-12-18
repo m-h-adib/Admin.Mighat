@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
-    inlineCss: true,
     optimizePackageImports: ["radix-ui"],
   },
   turbopack: {

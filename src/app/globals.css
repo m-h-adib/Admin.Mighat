@@ -118,6 +118,10 @@
   --animate-pop-in: pop-in 0.2s var(--ease-miqat);
   --animate-pop-out: pop-out 0.15s var(--ease-miqat) forwards;
   --animate-toast-in: toast-in 0.35s var(--ease-miqat);
+  --animate-grow: grow 0.9s var(--ease-miqat) both;
+  --animate-ring: ring 1.1s var(--ease-miqat) both;
+  --animate-shine: shine 2.8s var(--ease-miqat) infinite;
+  --animate-step-in: step-in 0.4s var(--ease-miqat) both;
 
   @keyframes fade-in {
     from {
@@ -163,6 +167,34 @@
       transform: translateY(8px);
     }
   }
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes ring {
+    from {
+      stroke-dashoffset: var(--ring-from);
+    }
+  }
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--step-from, 0));
+    }
+  }
+  @keyframes shine {
+    0%,
+    60% {
+      opacity: 0.35;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.35;
+    }
+  }
 }
 
 @theme inline {
@@ -171,9 +203,14 @@
 }
 
 @layer base {
+  :root:has([data-action-bar]) {
+    --action-bar: 4.5rem;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -202,6 +239,13 @@
 
   ::selection {
     background-color: color-mix(in oklab, var(--color-gold) 40%, transparent);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

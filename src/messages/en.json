@@ -19,6 +19,257 @@
     "name": "Participant panel",
     "logout": "Sign out",
     "backToSite": "Back to the site",
+    "nav": {
+      "label": "Panel sections",
+      "home": "Home",
+      "works": "My works",
+      "submit": "Submit",
+      "results": "Results",
+      "profile": "Account"
+    },
+    "toast": {
+      "label": "Notification",
+      "close": "Close"
+    },
+    "categories": {
+      "photo": "Photography",
+      "film": "Short film",
+      "podcast": "Podcast",
+      "note": "Reflection",
+      "poem": "Poetry",
+      "calligraphy": "Calligraphy",
+      "painting": "Painting"
+    },
+    "kinds": {
+      "art": {
+        "one": "Artwork",
+        "many": "Artworks",
+        "section": "Art section"
+      },
+      "science": {
+        "one": "Paper",
+        "many": "Papers",
+        "section": "Science section"
+      }
+    },
+    "status": {
+      "pending": "In the review queue",
+      "judging": "Being judged",
+      "awaiting": "Awaiting results",
+      "judged": "Judged",
+      "selected": "Selected",
+      "rejected": "Not accepted"
+    },
+    "ranks": {
+      "1": "First place",
+      "2": "Second place",
+      "3": "Third place"
+    },
+    "steps": {
+      "sent": "Submitted",
+      "review": "First review",
+      "judging": "Judging",
+      "result": "Results"
+    },
+    "stepHints": {
+      "review": "The secretariat is checking the file and the subject.",
+      "judging": "The judges are scoring your work.",
+      "result": "Judging is done; results are announced at the closing ceremony on {date}.",
+      "failed": "The work was not accepted at this step."
+    },
+    "score": {
+      "outOf": "out of 100",
+      "criterionOutOf": "{score} / 10",
+      "weight": "Weight {weight}%"
+    },
+    "countdown": {
+      "days": "days",
+      "hours": "hours",
+      "minutes": "min",
+      "seconds": "sec",
+      "ended": "Ended"
+    },
+    "editionCaravan": "{edition} · Caravan {caravan}",
+    "home": {
+      "title": "Home",
+      "greeting": "Hello, {name}",
+      "deadline": "Until submissions close",
+      "closed": "Submissions for this edition are closed.",
+      "submitArt": "Submit artwork",
+      "submitScience": "Submit paper",
+      "stats": {
+        "label": "Your works at a glance",
+        "sent": "Submitted",
+        "active": "In progress",
+        "selected": "Selected"
+      },
+      "recent": "My latest works",
+      "seeAll": "All works",
+      "emptyTitle": "You have not submitted anything yet",
+      "emptyText": "Send your first work to one of the seven art sections or the science section.",
+      "rejected": {
+        "title": "“{title}” was not accepted",
+        "text": "Reason: {reason}. You can fix it and submit it again.",
+        "action": "Submit again"
+      },
+      "announced": {
+        "title": "{edition} results are out",
+        "text": "See the scores and ranks of your works.",
+        "action": "View results"
+      },
+      "news": "Festival news",
+      "allNews": "All news"
+    },
+    "works": {
+      "title": "My works",
+      "description": "The status of every work and paper you have sent.",
+      "filters": {
+        "label": "Type",
+        "all": "All works",
+        "art": "Artworks",
+        "science": "Papers",
+        "editionLabel": "Edition",
+        "allEditions": "All editions"
+      },
+      "count": "{count, plural, one {# work} other {# works}}",
+      "submittedOn": "Sent on {date}",
+      "emptyTitle": "Nothing here yet",
+      "emptyText": "Works you send appear here with their judging status.",
+      "emptyAction": "Submit a work",
+      "submitNew": "Submit a new work"
+    },
+    "work": {
+      "back": "My works",
+      "sentTitle": "Your work has been received",
+      "sentText": "Keep your tracking code {code}. You can follow the review here.",
+      "code": "Tracking code",
+      "section": "Section",
+      "topic": "Topic",
+      "edition": "Edition",
+      "date": "Sent on",
+      "journey": "Progress",
+      "file": "Submitted file",
+      "about": "About the work",
+      "abstract": "Abstract",
+      "rejectedTitle": "The work was not accepted",
+      "rejectedReason": "Reason: {reason}",
+      "resubmit": "Submit a corrected version",
+      "result": "Judging result",
+      "finalScore": "Final score",
+      "criteria": "Scores by criterion",
+      "congratsRank": "Congratulations! This work won {rank} in {section}.",
+      "congrats": "Congratulations! This work is among the selected works.",
+      "judgedText": "Thank you for taking part; this score is the average of the judges’ scores."
+    },
+    "submit": {
+      "title": "Submit a work",
+      "description": "{edition} · send an artwork or a research paper.",
+      "steps": {
+        "label": "Submission steps",
+        "kind": "Type",
+        "section": "Section",
+        "topic": "Topic",
+        "details": "Details",
+        "file": "File",
+        "review": "Review"
+      },
+      "stepOf": "Step {current, number} of {total, number}",
+      "hints": {
+        "kind": "Are you sending an artwork or a research paper?",
+        "section": "Which section of the festival does your work belong to?",
+        "topic": "Which festival topic does your paper address?",
+        "details": "Give your work a title and a short description.",
+        "file": "Choose the file of your work from your phone or computer.",
+        "review": "Check everything once more before you send it."
+      },
+      "next": "Next",
+      "back": "Back",
+      "edit": "Edit",
+      "close": "Close",
+      "leave": {
+        "title": "Leave this submission?",
+        "text": "What you have entered in this form will not be saved.",
+        "confirm": "Leave",
+        "stay": "Keep going"
+      },
+      "kind": "Type of work",
+      "section": "Section",
+      "topic": "Paper topic",
+      "details": "Details",
+      "quota": "{used, number} of {max, number}",
+      "quotaFull": "Limit reached",
+      "rules": "{formats} · up to {size, number} MB",
+      "duration": "Up to {minutes, number} min",
+      "deadline": "Deadline: {date}",
+      "titleArt": "Title",
+      "titleScience": "Paper title",
+      "aboutArt": "About the work",
+      "aboutArtHint": "A few sentences on where and how the work was made. (Optional)",
+      "abstract": "Abstract",
+      "abstractHint": "Between 100 and 1,500 characters.",
+      "file": "File",
+      "choose": "Choose a file",
+      "change": "Change file",
+      "fileHint": "Allowed: {formats} · up to {size, number} MB",
+      "agree": "I confirm that this is my own work and it has not won in another festival.",
+      "send": "Submit",
+      "sending": "Sending…",
+      "sizeMb": "{size, number} MB",
+      "closedTitle": "{kind} submissions are closed",
+      "errors": {
+        "form": "Some fields need fixing.",
+        "kind": "Choose a submission type.",
+        "closed": "Submissions for this section are closed.",
+        "section": "Choose a section.",
+        "full": "You have reached the limit for this section.",
+        "titleShort": "The title needs at least 3 characters.",
+        "titleLong": "The title can be up to 120 characters.",
+        "summaryShort": "The abstract needs at least 100 characters.",
+        "summaryLong": "Up to 1,500 characters are allowed.",
+        "fileMissing": "Choose the file of your work.",
+        "fileInvalid": "The file is empty or invalid. Choose another file.",
+        "fileFormat": "The file must be one of: {formats}.",
+        "fileSize": "The file is larger than {size, number} MB.",
+        "agree": "Please confirm that the work is yours."
+      }
+    },
+    "results": {
+      "title": "Results",
+      "description": "Scores and ranks of your works appear here after each closing ceremony.",
+      "awardEyebrow": "Winner · {edition}",
+      "awardTitle": "{rank} · {section}",
+      "selectedTitle": "Selected · {section}",
+      "upcomingTitle": "{edition} results",
+      "upcomingText": "{count, plural, one {# of your works is} other {# of your works are}} in judging. Results are announced at the closing ceremony.",
+      "upcomingNone": "Results of this edition are announced at the closing ceremony.",
+      "ceremony": "Until the closing ceremony",
+      "mine": "My works · {edition}",
+      "winners": "Winners · {edition}",
+      "you": "You",
+      "emptyTitle": "No results for you yet",
+      "emptyText": "When your works are judged and results are announced, you will see each score here.",
+      "notInEdition": "You did not send any work in this edition."
+    },
+    "profile": {
+      "title": "My account",
+      "since": "Member since {date}",
+      "summary": "{works, plural, one {# work} other {# works}} in {editions, plural, one {# edition} other {# editions}}",
+      "details": "Pilgrim details",
+      "nationalId": "National ID",
+      "caravan": "Caravan number",
+      "province": "Province",
+      "birthYear": "Year of birth",
+      "registryNote": "These details come from the Hajj registration system. Contact the festival secretariat to correct them.",
+      "contact": "Contact number",
+      "contactHint": "Festival text messages, such as results, are sent to this number.",
+      "phone": "Mobile number",
+      "save": "Save",
+      "saved": "Your contact number has been saved.",
+      "phoneInvalid": "Enter a mobile number like 09121234567.",
+      "settings": "Settings",
+      "language": "Panel language",
+      "site": "Festival website"
+    },
     "login": {
       "title": "Sign in to the panel",
       "text": "Enter your ten-digit national ID to sign in.",

@@ -5,6 +5,7 @@ import { reviewLabels, sectionLabels } from "@/lib/admin/labels";
 import { weightedScore } from "@/lib/admin/scoring";
 import {
   type ID,
+  type JudgingForm,
   type Participant,
   type ReviewStatus,
   type Submission,
@@ -187,21 +188,32 @@ const average = (values: number[]) =>
     ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
     : undefined;
 
-export async function scoreSubmission(
-  id: ID,
-  judgeId: ID,
-  scores: Record<ID, number>,
-  comment?: string,
-) {
+export interface ScoreSheet {
+  scores: Record<ID, number>;
+  answers: Record<ID, string | undefined>;
+  comment?: string;
+}
+
+export async function scoreSubmission(id: ID, judgeId: ID, form: JudgingForm, sheet: ScoreSheet) {
   const submission = db.submissions.find((item) => item.id === id);
   if (!submission) return;
-  const total = weightedScore(db.festival.criteria[submission.kind], scores);
+  const total = weightedScore(form.fields, sheet.scores);
+  const answers = Object.fromEntries(
+    Object.entries(sheet.answers).filter((entry): entry is [ID, string] => Boolean(entry[1])),
+  );
   let assignment = submission.assignments.find((item) => item.judgeId === judgeId);
   if (!assignment) {
     assignment = { judgeId, assignedAt: nowIso() };
     submission.assignments.push(assignment);
   }
-  Object.assign(assignment, { scores, total, comment: comment || undefined, scoredAt: nowIso() });
+  Object.assign(assignment, {
+    formId: form.id,
+    scores: sheet.scores,
+    answers,
+    total,
+    comment: sheet.comment || undefined,
+    scoredAt: nowIso(),
+  });
   submission.score = average(
     submission.assignments.flatMap((item) => (item.total === undefined ? [] : [item.total])),
   );

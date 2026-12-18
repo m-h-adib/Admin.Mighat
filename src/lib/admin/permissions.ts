@@ -63,6 +63,7 @@ export const permissionGroups = [
     resources: [
       { id: "timers", label: "زمان‌بندی‌ها", actions: ["view", "edit"] },
       { id: "festival", label: "دوره‌ها و بخش‌ها", actions: ["view", "edit"] },
+      { id: "forms", label: "فرم‌های داوری", actions: ["view", "edit"] },
       { id: "site", label: "تنظیمات سایت", actions: ["view", "edit"] },
     ],
   },

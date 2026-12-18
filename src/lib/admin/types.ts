@@ -45,10 +45,49 @@ export interface ScienceTopic {
   enabled: boolean;
 }
 
-export interface Criterion {
+export const formFieldTypes = ["score", "yesno", "choice", "text"] as const;
+export type FormFieldType = (typeof formFieldTypes)[number];
+
+export const scoreScales = [5, 10, 20, 100] as const;
+
+interface FormFieldBase {
   id: ID;
   title: string;
+  hint?: string;
+}
+
+export interface ScoreField extends FormFieldBase {
+  type: "score";
   weight: number;
+  max: number;
+}
+
+export interface YesNoField extends FormFieldBase {
+  type: "yesno";
+  required: boolean;
+}
+
+export interface ChoiceField extends FormFieldBase {
+  type: "choice";
+  required: boolean;
+  options: string[];
+}
+
+export interface TextField extends FormFieldBase {
+  type: "text";
+  required: boolean;
+}
+
+export type FormField = ScoreField | YesNoField | ChoiceField | TextField;
+
+export interface JudgingForm {
+  id: ID;
+  name: string;
+  kind: SubmissionKind;
+  isDefault: boolean;
+  sections: string[];
+  fields: FormField[];
+  updatedAt: string;
 }
 
 export interface Intake {
@@ -61,7 +100,6 @@ export interface FestivalSettings {
   editions: AdminEdition[];
   categories: ArtCategoryConfig[];
   topics: ScienceTopic[];
-  criteria: Record<SubmissionKind, Criterion[]>;
   intake: Record<SubmissionKind, Intake>;
 }
 
@@ -120,7 +158,9 @@ export interface SubmissionFile {
 export interface JudgeAssignment {
   judgeId: ID;
   assignedAt: string;
+  formId?: ID;
   scores?: Record<ID, number>;
+  answers?: Record<ID, string>;
   total?: number;
   comment?: string;
   scoredAt?: string;
