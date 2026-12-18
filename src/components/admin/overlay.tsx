@@ -90,6 +90,7 @@ interface ConfirmProps {
   title: string;
   description?: ReactNode;
   confirmLabel?: string;
+  cancelLabel?: string;
   tone?: "danger" | "primary";
   onConfirm: () => Promise<unknown> | unknown;
 }
@@ -101,6 +102,7 @@ export function Confirm({
   title,
   description,
   confirmLabel = "تأیید",
+  cancelLabel = "انصراف",
   tone = "danger",
   onConfirm,
 }: ConfirmProps) {
@@ -130,7 +132,7 @@ export function Confirm({
           </AlertDialog.Description>
           <div className="mt-5 flex justify-end gap-2">
             <AlertDialog.Cancel className={adminButton({ variant: "ghost" })}>
-              انصراف
+              {cancelLabel}
             </AlertDialog.Cancel>
             <button
               type="button"

@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 export function Table({ className, children, ...props }: ComponentProps<"table">) {
   return (
-    <div className="overflow-x-auto overscroll-x-contain">
+    <div className="relative overflow-x-auto overscroll-x-contain">
       <table
         className={cn("w-full border-separate border-spacing-0 text-sm", className)}
         {...props}

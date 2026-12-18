@@ -91,7 +91,7 @@ export function TrendChart({ data, label, unit, height = 220 }: TrendChartProps)
     <div ref={ref} className="relative" style={{ height }}>
       {width > 0 && (
         <svg
-          width={width}
+          width="100%"
           height={height}
           role="img"
           aria-label={label}

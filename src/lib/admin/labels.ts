@@ -43,6 +43,8 @@ export const reviewHints: Record<ReviewStatus, string> = {
   rejected: "در بررسی اولیه یا داوری کنار گذاشته شده است",
 };
 
+export const yesNoLabels: Record<string, string> = { yes: "بله", no: "خیر" };
+
 export const rejectReasons = [
   "خارج از موضوع جشنواره",
   "کیفیت فنی پایین",

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { usePathname } from "@/i18n/navigation";
+import { Star8Gem } from "@/components/ornaments/Star8";
 import { Wordmark } from "@/components/ornaments/Wordmark";
 import { adminButton } from "@/components/admin/button";
 import { Avatar, Kbd } from "@/components/admin/primitives";
@@ -28,6 +29,7 @@ import {
 import { can } from "@/lib/admin/permissions";
 import { formatNumber } from "@/lib/admin/format";
 import { type Viewer } from "@/lib/admin/types";
+import { BottomBar, BottomBarIcon, bottomBarItem } from "@/components/layout/BottomBar";
 import { AdminLink } from "@/features/admin/navigation";
 import { CommandPalette } from "@/features/admin/shell/CommandPalette";
 import { adminNav, isActive, type BadgeKey } from "@/features/admin/shell/nav";
@@ -105,6 +107,12 @@ export function AdminShell({ viewer, badges, edition, siteUrl, children }: Admin
     ] satisfies { key: BadgeKey; label: string; href: string; show: boolean }[]
   ).filter((alert) => alert.show && badges[alert.key] > 0);
   const alertCount = alerts.reduce((sum, alert) => sum + badges[alert.key], 0);
+
+  const items = groups.flatMap((group) => group.items);
+  const tabs = items.slice(0, 4);
+  const rest = items.slice(4);
+  const restActive = menuOpen || !tabs.some((item) => isActive(pathname, item.href));
+  const restBadge = rest.some((item) => item.badge && badges[item.badge] > 0);
 
   const sidebar = (instance: "rail" | "sheet") => (
     <div className="flex h-full flex-col">
@@ -245,21 +253,20 @@ export function AdminShell({ viewer, badges, edition, siteUrl, children }: Admin
 
       <div className="lg:ps-68">
         <header className="sticky top-0 z-20 flex h-15 items-center gap-2 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6">
-          <button
-            type="button"
-            aria-label="باز کردن منو"
-            onClick={() => setMenuOpen(true)}
-            className={cn(adminButton({ variant: "ghost", size: "icon" }), "lg:hidden")}
+          <AdminLink
+            href="/admin"
+            aria-label="پیشخوان"
+            className="flex size-9 shrink-0 items-center justify-center rounded-btn-sm bg-green-900 shadow-card lg:hidden"
           >
-            <MenuIcon aria-hidden />
-          </button>
+            <Star8Gem className="size-5.5" />
+          </AdminLink>
 
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-9.5 w-full max-w-md items-center gap-2.5 rounded-btn-sm border border-line bg-white px-3 text-sm text-sage transition-colors hover:border-line-strong"
+            className="flex h-9.5 w-full max-w-md min-w-0 items-center gap-2.5 rounded-btn-sm border border-line bg-white px-3 text-sm text-sage transition-colors hover:border-line-strong"
           >
-            <Search className="size-4" aria-hidden />
+            <Search className="size-4 shrink-0" aria-hidden />
             <span className="flex-1 truncate text-start">جست‌وجو یا رفتن به بخش‌ها…</span>
             <span className="hidden items-center gap-1 sm:flex" dir="ltr">
               <Kbd>Ctrl</Kbd>
@@ -312,10 +319,47 @@ export function AdminShell({ viewer, badges, edition, siteUrl, children }: Admin
           </div>
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-admin px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="main"
+          className="mx-auto w-full max-w-admin px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8"
+        >
           {children}
         </main>
       </div>
+
+      <BottomBar label="بخش‌های اصلی پنل">
+        {tabs.map((item) => {
+          const active = isActive(pathname, item.href);
+          return (
+            <li key={item.href} className="min-w-0 flex-1">
+              <AdminLink
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={bottomBarItem(active)}
+              >
+                <BottomBarIcon
+                  icon={item.icon}
+                  active={active}
+                  dot={Boolean(item.badge && badges[item.badge] > 0)}
+                />
+                <span className="max-w-full truncate px-0.5">{item.short ?? item.label}</span>
+              </AdminLink>
+            </li>
+          );
+        })}
+        <li className="min-w-0 flex-1">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+            className={bottomBarItem(restActive)}
+          >
+            <BottomBarIcon icon={MenuIcon} active={restActive} dot={restBadge} />
+            منو
+          </button>
+        </li>
+      </BottomBar>
 
       <CommandPalette
         open={paletteOpen}

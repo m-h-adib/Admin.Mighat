@@ -5,6 +5,7 @@ import {
   type FestivalSettings,
   type ID,
   type InboxMessage,
+  type JudgingForm,
   type MediaAsset,
   type Participant,
   type SiteSettings,
@@ -17,6 +18,7 @@ import {
 
 export interface AdminDb {
   festival: FestivalSettings;
+  judgingForms: JudgingForm[];
   timers: Timer[];
   participants: Participant[];
   submissions: Submission[];

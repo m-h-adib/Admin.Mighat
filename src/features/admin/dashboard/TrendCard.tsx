@@ -25,7 +25,7 @@ export function TrendCard({ trend, kinds }: TrendCardProps) {
   const total = points.reduce((sum, point) => sum + point[kind], 0);
 
   return (
-    <Card className="lg:col-span-2">
+    <Card className="min-w-0 lg:col-span-2">
       <CardHeader
         icon={TrendingUp}
         title="روند دریافت آثار"

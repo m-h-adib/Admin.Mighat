@@ -212,7 +212,7 @@ export function Meter({
     >
       <div
         className={cn(
-          "h-full rounded-full transition-[width] duration-700 ease-miqat",
+          "h-full rounded-full transition-[width] duration-700 ease-miqat motion-safe:animate-grow",
           tone === "teal" && "bg-firuze-deep",
           tone === "gold" && "bg-gold",
           tone === "danger" && "bg-danger",

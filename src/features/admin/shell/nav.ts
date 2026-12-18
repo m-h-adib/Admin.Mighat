@@ -1,6 +1,7 @@
 import {
   BookOpenText,
   CalendarRange,
+  ClipboardList,
   Inbox,
   LayoutDashboard,
   type LucideIcon,
@@ -20,6 +21,7 @@ export type BadgeKey = "art" | "science" | "comments" | "messages";
 export interface NavItem {
   href: string;
   label: string;
+  short?: string;
   icon: LucideIcon;
   permission: Permission;
   badge?: BadgeKey;
@@ -49,6 +51,7 @@ export const adminNav: NavGroup[] = [
       {
         href: "/admin/art",
         label: "آثار هنری",
+        short: "آثار",
         icon: Palette,
         permission: "art.view",
         badge: "art",
@@ -57,6 +60,7 @@ export const adminNav: NavGroup[] = [
       {
         href: "/admin/science",
         label: "مقالات علمی",
+        short: "مقالات",
         icon: BookOpenText,
         permission: "science.view",
         badge: "science",
@@ -84,6 +88,7 @@ export const adminNav: NavGroup[] = [
       {
         href: "/admin/news",
         label: "اخبار و اطلاعیه‌ها",
+        short: "اخبار",
         icon: Newspaper,
         permission: "news.view",
         keywords: "خبر",
@@ -104,6 +109,7 @@ export const adminNav: NavGroup[] = [
       {
         href: "/admin/inbox",
         label: "پیام‌های تماس",
+        short: "پیام‌ها",
         icon: Inbox,
         permission: "inbox.view",
         badge: "messages",
@@ -124,13 +130,23 @@ export const adminNav: NavGroup[] = [
       {
         href: "/admin/festival",
         label: "دوره‌ها و بخش‌ها",
+        short: "دوره‌ها",
         icon: CalendarRange,
         permission: "festival.view",
         keywords: "دوره بخش پذیرش",
       },
       {
+        href: "/admin/forms",
+        label: "فرم‌های داوری",
+        short: "فرم‌ها",
+        icon: ClipboardList,
+        permission: "forms.view",
+        keywords: "فرم داوری معیار امتیاز وزن پرسش",
+      },
+      {
         href: "/admin/site",
         label: "تنظیمات سایت",
+        short: "تنظیمات",
         icon: Settings2,
         permission: "site.view",
         keywords: "ظاهر صفحه اصلی سئو تماس",
@@ -143,6 +159,7 @@ export const adminNav: NavGroup[] = [
       {
         href: "/admin/access",
         label: "مدیران و دسترسی‌ها",
+        short: "دسترسی‌ها",
         icon: ShieldCheck,
         permission: "access.view",
         keywords: "کاربر مدیر نقش مجوز",

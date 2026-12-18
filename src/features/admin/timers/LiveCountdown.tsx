@@ -1,15 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
-import { formatTwoDigits } from "@/lib/admin/format";
+import { localeSettings, type Locale } from "@/i18n/config";
 
-const units = [
-  ["days", "روز"],
-  ["hours", "ساعت"],
-  ["minutes", "دقیقه"],
-  ["seconds", "ثانیه"],
-] as const;
+const units = ["days", "hours", "minutes", "seconds"] as const;
+
+type CountdownLabels = Record<(typeof units)[number] | "ended", string>;
+
+const faLabels: CountdownLabels = {
+  days: "روز",
+  hours: "ساعت",
+  minutes: "دقیقه",
+  seconds: "ثانیه",
+  ended: "به پایان رسیده",
+};
 
 function remaining(target: number, now: number) {
   const total = Math.max(0, Math.floor((target - now) / 1000));
@@ -27,14 +32,26 @@ export function LiveCountdown({
   initialNow,
   size = "md",
   tone = "light",
+  locale = "fa",
+  labels = faLabels,
 }: {
   endsAt: string;
   initialNow: number;
   size?: "sm" | "md";
   tone?: "light" | "dark";
+  locale?: Locale;
+  labels?: CountdownLabels;
 }) {
   const target = new Date(endsAt).getTime();
   const [now, setNow] = useState(initialNow);
+  const twoDigits = useMemo(
+    () =>
+      new Intl.NumberFormat(localeSettings[locale].intl, {
+        minimumIntegerDigits: 2,
+        useGrouping: false,
+      }),
+    [locale],
+  );
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -45,7 +62,7 @@ export function LiveCountdown({
   if (left.done)
     return (
       <p className={cn("text-caption", tone === "dark" ? "text-gold-light" : "text-ink-muted")}>
-        به پایان رسیده
+        {labels.ended}
       </p>
     );
 
@@ -56,7 +73,7 @@ export function LiveCountdown({
       aria-live="off"
       className={cn("flex", size === "md" ? "gap-2" : "gap-1.5")}
     >
-      {units.map(([unit, label]) => (
+      {units.map((unit) => (
         <li
           key={unit}
           className={cn(
@@ -72,10 +89,10 @@ export function LiveCountdown({
               tone === "dark" ? "text-parchment" : "text-ink",
             )}
           >
-            {formatTwoDigits(left[unit])}
+            {twoDigits.format(left[unit])}
           </span>
           <span className={cn("text-2xs", tone === "dark" ? "text-gold-light" : "text-ink-muted")}>
-            {label}
+            {labels[unit]}
           </span>
         </li>
       ))}
