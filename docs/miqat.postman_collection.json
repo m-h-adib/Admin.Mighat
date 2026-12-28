@@ -1,0 +1,1124 @@
+{
+  "info": {
+    "name": "Miqat Panel | 19 APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "ورود و خواندن در پوشهٔ اول قرار دارند. اطلاعات محرمانه را فقط در متغیرهای محلی نگه دار. ارسال درخواست‌های پوشهٔ دوم اطلاعات واقعی را تغییر می‌دهد. نام دقیق یک درخواست را در confirmWrite بگذار و بعد از تست مقدارش را پاک کن. سرور فعلی HTTP است."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://185.142.157.106:8082",
+      "type": "string"
+    },
+    {
+      "key": "nationalcode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "languageId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "priodId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "sectionId",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "sectionType",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pageNumber",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pageSize",
+      "value": "20",
+      "type": "string"
+    },
+    {
+      "key": "confirmWrite",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subSectionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "۱. ورود و خواندن",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Authentication/Login?nationalcode={{nationalcode}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Authentication", "Login"],
+              "query": [
+                {
+                  "key": "nationalcode",
+                  "value": "{{nationalcode}}"
+                }
+              ]
+            },
+            "description": "کد ملی حساب مجاز را در متغیر محلی nationalcode قرار بده. برای ارسال تکی درخواست‌ها مقدار data.token را در متغیر محلی token قرار بده. هنگام اجرای یک‌جای پوشهٔ خواندن، توکن فقط برای همان اجرا نگه داشته می‌شود.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^\\d{10}$/.test(pm.variables.get('nationalcode') || '')) {",
+                  "  console.warn('کد ملی ده‌رقمی حساب تست را در nationalcode وارد کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });",
+                  "if (pm.response.code === 200) {",
+                  "  const result = pm.response.json();",
+                  "  if (result.isSuccess && result.data && result.data.token) pm.variables.set('token', result.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetProvinces",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Authentication/GetProvinces",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Authentication", "GetProvinces"],
+              "query": [
+                {
+                  "key": "term",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "فهرست استان‌ها",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetLanguages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Language/GetLanguages",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Language", "GetLanguages"]
+            },
+            "description": "زبان‌های محتوا"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetPriodFilter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/User/GetPriodFilter",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "User", "GetPriodFilter"]
+            },
+            "description": "دوره‌های قابل انتخاب"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetPriods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Priod/GetPriods?LanguageId={{languageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Priod", "GetPriods"],
+              "query": [
+                {
+                  "key": "LanguageId",
+                  "value": "{{languageId}}"
+                }
+              ]
+            },
+            "description": "دوره‌های جشنواره"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetSections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Section/GetSections?LanguageId={{languageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Section", "GetSections"],
+              "query": [
+                {
+                  "key": "LanguageId",
+                  "value": "{{languageId}}"
+                },
+                {
+                  "key": "Type",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "بخش‌ها"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetSubSections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Section/GetSubSections?LanguageId={{languageId}}&SectionId={{sectionId}}&SectionType={{sectionType}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Section", "GetSubSections"],
+              "query": [
+                {
+                  "key": "LanguageId",
+                  "value": "{{languageId}}"
+                },
+                {
+                  "key": "SectionId",
+                  "value": "{{sectionId}}"
+                },
+                {
+                  "key": "SectionType",
+                  "value": "{{sectionType}}"
+                }
+              ]
+            },
+            "description": "زیربخش‌ها"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetSetting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Setting/GetSetting?LanguageId={{languageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Setting", "GetSetting"],
+              "query": [
+                {
+                  "key": "LanguageId",
+                  "value": "{{languageId}}"
+                }
+              ]
+            },
+            "description": "تنظیمات سایت"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetUsers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/User/GetUsers?PriodId={{priodId}}&PageNumber={{pageNumber}}&PageSize={{pageSize}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "User", "GetUsers"],
+              "query": [
+                {
+                  "key": "PriodId",
+                  "value": "{{priodId}}"
+                },
+                {
+                  "key": "PageNumber",
+                  "value": "{{pageNumber}}"
+                },
+                {
+                  "key": "PageSize",
+                  "value": "{{pageSize}}"
+                },
+                {
+                  "key": "ProvinceId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "Term",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "فهرست شرکت‌کنندگان"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetStatusFilter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Art/GetStatusFilter",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Art", "GetStatusFilter"]
+            },
+            "description": "وضعیت‌های آثار"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetSectionFilter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Art/GetSectionFilter",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Art", "GetSectionFilter"]
+            },
+            "description": "گزینه‌های فیلتر بخش آثار"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetArts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Art/GetArts?PriodId={{priodId}}&PageNumber={{pageNumber}}&PageSize={{pageSize}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Art", "GetArts"],
+              "query": [
+                {
+                  "key": "PriodId",
+                  "value": "{{priodId}}"
+                },
+                {
+                  "key": "PageNumber",
+                  "value": "{{pageNumber}}"
+                },
+                {
+                  "key": "PageSize",
+                  "value": "{{pageSize}}"
+                },
+                {
+                  "key": "Status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "SectionId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ProvinceId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "FromTime",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ToTime",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "Term",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "Sort",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "SortDirection",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "تعداد و فهرست آثار"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "۲. تغییر داده‌های سرور",
+      "item": [
+        {
+          "name": "AddPriod",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Priod/AddPriod",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Priod", "AddPriod"]
+            },
+            "description": "افزودن دوره. عنوان و تاریخ‌ها را برای دورهٔ آزمایشی خودت تنظیم کن.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"artDeadline\": null,\n  \"articleDeadline\": null,\n  \"closingDate\": null,\n  \"languageId\": {{languageId}},\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EditPriod",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Priod/EditPriod",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Priod", "EditPriod"]
+            },
+            "description": "ویرایش دوره. کلید id و مقدارهای فعلی را از GetPriods بگیر و فیلدهای فرم را تکمیل کن.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": null,\n  \"title\": \"\",\n  \"artDeadline\": null,\n  \"articleDeadline\": null,\n  \"closingDate\": null,\n  \"languageId\": {{languageId}},\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ChangeStatusSection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Section/ChangeStatusSection",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Section", "ChangeStatusSection"]
+            },
+            "description": "تغییر وضعیت بخش. id و وضعیت مورد نظر را با توجه به GetSections تنظیم کن.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": null,\n  \"isActive\": null,\n  \"closeText\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ChangeStatusSubSection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Section/ChangeStatusSubSection?SubSectionId={{subSectionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Section", "ChangeStatusSubSection"],
+              "query": [
+                {
+                  "key": "SubSectionId",
+                  "value": "{{subSectionId}}"
+                }
+              ]
+            },
+            "description": "تغییر وضعیت زیربخش. هر اجرا وضعیت را عوض می‌کند. subSectionId را از GetSubSections بگیر."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EditSubSection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Section/EditSubSection",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Section", "EditSubSection"]
+            },
+            "description": "ویرایش زیربخش. شناسه، عنوان، پسوندها و محدودیت‌های مجاز را وارد کن. فیلد help در خواندن موجود نبود.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": null,\n  \"title\": \"\",\n  \"extentions\": null,\n  \"maxSizeAllow\": null,\n  \"maxAttemptAllow\": null,\n  \"maxTimeAllow\": null,\n  \"isActive\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SaveSetting",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Setting/SaveSetting",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Setting", "SaveSetting"]
+            },
+            "description": "ذخیرهٔ کامل تنظیمات. در Body، عبارت {{settingsJson}} را با شیء data پاسخ GetSetting جایگزین کن و languageId را در سطح اول آن اضافه کن. مقادیر null را حفظ کن.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{settingsJson}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ImportUsers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/User/ImportUsers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "User", "ImportUsers"]
+            },
+            "description": "ورود کاربران. فایل اکسل تکمیل‌شده را در Body در بخش form-data برای File انتخاب کن. شناسهٔ دوره را بررسی کن.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "PriodId",
+                  "value": "{{priodId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "File",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get('confirmWrite') !== pm.info.requestName) {",
+                  "  console.warn('برای تغییر واقعی داده، نام همین درخواست را در confirmWrite قرار بده.');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "if (!pm.variables.get('token')) {",
+                  "  console.warn('برای استفاده از این درخواست، ابتدا وارد شو و token را تنظیم کن.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('موفقیت سرویس', function () { pm.expect(pm.response.json().isSuccess).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
