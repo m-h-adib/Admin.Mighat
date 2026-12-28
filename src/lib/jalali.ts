@@ -25,6 +25,10 @@ export const jalaliWeekdays = ["ش", "ی", "د", "س", "چ", "پ", "ج"] as cons
 
 const TEHRAN_OFFSET = "+03:30";
 
+export function displayTime(iso: string) {
+  return /^\d{4}-\d{2}-\d{2}T\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(iso) ? iso + TEHRAN_OFFSET : iso;
+}
+
 const breaks = [
   -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394,
   2456, 3178,

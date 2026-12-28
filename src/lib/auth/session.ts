@@ -2,6 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "@/i18n/redirect";
 import { roleHome, type Role } from "@/lib/auth/roles";
+import { apiSession, clearApiSession, demoMode } from "@/lib/api/session";
 
 const SESSION_COOKIE = "miqat-role";
 
@@ -9,6 +10,10 @@ export type Session =
   { role: "participant"; participantId: string } | { role: "admin"; userId: string };
 
 export const getSession = cache(async (): Promise<Session | null> => {
+  if (!demoMode) {
+    const user = await apiSession();
+    return user ? { role: "admin", userId: user.key } : null;
+  }
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
   if (value?.startsWith("participant:") && value.length > 12)
     return { role: "participant", participantId: value.slice(12) };
@@ -32,6 +37,7 @@ export async function writeSession(session: Session) {
 }
 
 export async function clearSession() {
+  await clearApiSession();
   (await cookies()).delete(SESSION_COOKIE);
 }
 

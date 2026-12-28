@@ -1,5 +1,6 @@
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
+import { demoMode } from "@/lib/api/session";
 import { Inbox, Phone } from "lucide-react";
 import { can } from "@/lib/admin/permissions";
 import { requirePermission } from "@/lib/admin/session";
@@ -16,6 +17,7 @@ import { ParticipantForm } from "@/features/admin/participants/ParticipantForm";
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/admin/participants/[id]">): Promise<Metadata> {
+  if (!demoMode) return { title: "شرکت‌کننده" };
   const person = await getParticipant((await params).id);
   return { title: person ? fullName(person) : "شرکت‌کننده" };
 }
@@ -23,6 +25,7 @@ export async function generateMetadata({
 export default async function ParticipantPage({
   params,
 }: PageProps<"/[locale]/admin/participants/[id]">) {
+  if (!demoMode) notFound();
   const viewer = await requirePermission("participants.view");
   const [person, provinces, festival] = await Promise.all([
     getParticipant((await params).id),

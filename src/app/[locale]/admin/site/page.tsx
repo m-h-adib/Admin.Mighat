@@ -1,4 +1,6 @@
 import { type Metadata } from "next";
+import { demoMode } from "@/lib/api/session";
+import { Site } from "@/features/admin/remote/Site";
 import { can } from "@/lib/admin/permissions";
 import { requirePermission } from "@/lib/admin/session";
 import { getSiteSettings } from "@/lib/admin/api/site";
@@ -16,6 +18,7 @@ const tabs = [
 ] as const;
 
 export default async function SitePage({ searchParams }: PageProps<"/[locale]/admin/site">) {
+  if (!demoMode) return <Site />;
   const viewer = await requirePermission("site.view");
   const [site, params] = await Promise.all([getSiteSettings(), searchParams]);
   const tab =

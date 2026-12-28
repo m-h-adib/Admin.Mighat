@@ -1,4 +1,7 @@
 import { env } from "@/lib/env";
+import { QueryProvider } from "@/components/QueryProvider";
+import { apiSession, demoMode } from "@/lib/api/session";
+import { redirect } from "@/i18n/redirect";
 import { requireRole } from "@/lib/auth/session";
 import { can } from "@/lib/admin/permissions";
 import { requireViewer } from "@/lib/admin/session";
@@ -11,6 +14,35 @@ import { AdminShell } from "@/features/admin/shell/AdminShell";
 
 export default async function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
   await requireRole("admin");
+  if (!demoMode) {
+    const user = await apiSession();
+    if (!user) return redirect("/login");
+    return (
+      <QueryProvider key={user.key}>
+        <AdminProviders>
+          <AdminShell
+            viewer={{
+              id: user.key,
+              name: user.name,
+              title: "مدیر سامانه",
+              permissions: [
+                "dashboard.view",
+                "art.view",
+                "participants.view",
+                "festival.view",
+                "site.view",
+              ],
+              scope: { topics: [], categories: [] },
+            }}
+            siteUrl={`${env.siteUrl}/fa`}
+            badges={{ art: 0, science: 0, comments: 0, messages: 0 }}
+          >
+            {children}
+          </AdminShell>
+        </AdminProviders>
+      </QueryProvider>
+    );
+  }
   const viewer = await requireViewer();
   const festival = await getFestival();
   const editionId = festival.currentEditionId;

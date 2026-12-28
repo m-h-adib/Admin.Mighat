@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { demoMode } from "@/lib/api/session";
 import { notFound } from "next/navigation";
 import { can } from "@/lib/admin/permissions";
 import { requirePermission } from "@/lib/admin/session";
@@ -13,6 +14,7 @@ import { builderContext } from "@/features/admin/judging-forms/context";
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/admin/forms/[id]">): Promise<Metadata> {
+  if (!demoMode) return { title: "فرم داوری" };
   const form = await getJudgingForm((await params).id);
   return { title: form?.name ?? "فرم داوری" };
 }

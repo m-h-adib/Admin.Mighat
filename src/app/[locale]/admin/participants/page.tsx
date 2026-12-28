@@ -1,4 +1,6 @@
 import { type Metadata } from "next";
+import { demoMode } from "@/lib/api/session";
+import { Participants } from "@/features/admin/remote/Users";
 import { requirePermission } from "@/lib/admin/session";
 import { getEditions, getFestival } from "@/lib/admin/api/festival";
 import { listParticipants, listProvinces } from "@/lib/admin/api/participants";
@@ -16,6 +18,7 @@ export const metadata: Metadata = { title: "شرکت‌کنندگان" };
 export default async function ParticipantsPage({
   searchParams,
 }: PageProps<"/[locale]/admin/participants">) {
+  if (!demoMode) return <Participants />;
   await requirePermission("participants.view");
   const [params, festival, editions, provinces] = await Promise.all([
     searchParams,

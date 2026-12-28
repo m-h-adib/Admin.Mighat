@@ -1,10 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { isNationalId, latinDigits, persianDigits } from "@/lib/digits";
-import { signIn, type SignInState } from "@/lib/auth/actions";
+import { signIn } from "@/lib/auth/actions";
+import { asApiError } from "@/lib/api/errors";
 import { adminButton } from "@/components/admin/button";
 
 export interface LoginLabels {
@@ -27,26 +29,33 @@ interface LoginFormProps {
 export function LoginForm({ locale, labels, className }: LoginFormProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [state, dispatch, pending] = useActionState(signIn, null);
+  const login = useMutation({
+    mutationFn: signIn,
+    onSuccess: (result) => {
+      if ("href" in result) window.location.replace(result.href);
+    },
+  });
+  const pending = login.isPending || !!(login.data && "href" in login.data);
   const [digits, setDigits] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [seen, setSeen] = useState<SignInState>(null);
 
   const complete = digits.length === LENGTH;
   const valid = complete && isNationalId(digits);
   const message =
     submitError ??
-    (state && state !== seen ? state.error : null) ??
+    (login.data && "error" in login.data ? login.data.error : null) ??
+    (login.error ? asApiError(login.error).message : null) ??
     (complete && !valid ? labels.invalid : null);
 
   function handleChange(value: string) {
     setDigits(latinDigits(value).replace(/\D/g, "").slice(0, LENGTH));
     setSubmitError(null);
-    setSeen(state);
+    login.reset();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     if (!valid) {
       if (!digits) setSubmitError(labels.required);
       else if (!complete) setSubmitError(labels.short);
@@ -55,7 +64,7 @@ export function LoginForm({ locale, labels, className }: LoginFormProps) {
     }
     const formData = new FormData(event.currentTarget);
     formData.set("nationalId", digits);
-    startTransition(() => dispatch(formData));
+    login.mutate(formData);
   }
 
   return (
@@ -69,6 +78,7 @@ export function LoginForm({ locale, labels, className }: LoginFormProps) {
           ref={input}
           id={id}
           name="nationalId"
+          readOnly={pending}
           value={locale === "fa" ? persianDigits(digits) : digits}
           onChange={(event) => handleChange(event.target.value)}
           dir="ltr"

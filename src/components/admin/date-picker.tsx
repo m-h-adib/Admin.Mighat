@@ -9,6 +9,7 @@ import { adminButton } from "@/components/admin/button";
 import { formatDate, formatDateTime, formatDigits, formatTwoDigits } from "@/lib/admin/format";
 import {
   compareJalali,
+  displayTime,
   fromJalali,
   jalaliMonthLength,
   jalaliMonths,
@@ -58,7 +59,8 @@ export function DatePicker({
   const field = useField();
   const [internal, setInternal] = useState(defaultValue);
   const value = controlled !== undefined ? controlled || undefined : internal;
-  const selected = useMemo(() => parse(value), [value]);
+  const display = value && Number.isFinite(Date.parse(value)) ? displayTime(value) : undefined;
+  const selected = useMemo(() => parse(display), [display]);
   const today = useMemo(() => todayJalali(), []);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => selected?.date ?? today);
@@ -109,7 +111,7 @@ export function DatePicker({
         >
           <CalendarDays className="size-4 shrink-0 text-ink-muted" aria-hidden />
           <span className={cn("truncate", !value && "text-sage")}>
-            {value ? (withTime ? formatDateTime(value) : formatDate(value)) : placeholder}
+            {display ? (withTime ? formatDateTime(display) : formatDate(display)) : placeholder}
           </span>
         </PopoverTrigger>
         <PopoverContent className="w-74 p-3">

@@ -1,4 +1,6 @@
 import { type Metadata } from "next";
+import { demoMode } from "@/lib/api/session";
+import { Festival } from "@/features/admin/remote/Festival";
 import { can } from "@/lib/admin/permissions";
 import { requirePermission } from "@/lib/admin/session";
 import { getEditions, getEditionStats, getFestival } from "@/lib/admin/api/festival";
@@ -18,6 +20,7 @@ const tabs = [
 export default async function FestivalPage({
   searchParams,
 }: PageProps<"/[locale]/admin/festival">) {
+  if (!demoMode) return <Festival />;
   const viewer = await requirePermission("festival.view");
   const [festival, editions, stats, params] = await Promise.all([
     getFestival(),
