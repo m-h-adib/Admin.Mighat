@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { demoMode } from "@/lib/api/session";
 import { notFound } from "next/navigation";
 import { env } from "@/lib/env";
 import { can } from "@/lib/admin/permissions";
@@ -11,6 +12,7 @@ import { NewsEditor } from "@/features/admin/news/NewsEditor";
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/admin/news/[id]">): Promise<Metadata> {
+  if (!demoMode) return { title: "خبر" };
   const news = await getNews((await params).id);
   return { title: news?.title.fa ?? "خبر" };
 }

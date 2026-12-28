@@ -38,7 +38,7 @@ import { signOut } from "@/lib/auth/actions";
 interface AdminShellProps {
   viewer: Viewer;
   badges: Record<BadgeKey, number>;
-  edition: { name: string; open: boolean };
+  edition?: { name: string; open: boolean };
   siteUrl: string;
   children: ReactNode;
 }
@@ -127,15 +127,17 @@ export function AdminShell({ viewer, badges, edition, siteUrl, children }: Admin
           <span aria-hidden className="h-7 w-px bg-gold/40" />
           <span className="text-caption font-medium text-mist">پنل مدیریت</span>
         </AdminLink>
-        <p className="relative mt-4 flex items-center gap-2 rounded-md bg-white/5 px-2.5 py-1.5 text-2xs text-mist-light">
-          <span
-            aria-hidden
-            className={cn("size-1.5 rounded-full", edition.open ? "bg-firuze-light" : "bg-gold")}
-          />
-          {edition.name}
-          <span className="text-sage">·</span>
-          {edition.open ? "در حال پذیرش آثار" : "پذیرش بسته است"}
-        </p>
+        {edition && (
+          <p className="relative mt-4 flex items-center gap-2 rounded-md bg-white/5 px-2.5 py-1.5 text-2xs text-mist-light">
+            <span
+              aria-hidden
+              className={cn("size-1.5 rounded-full", edition.open ? "bg-firuze-light" : "bg-gold")}
+            />
+            {edition.name}
+            <span className="text-sage">·</span>
+            {edition.open ? "در حال پذیرش آثار" : "پذیرش بسته است"}
+          </p>
+        )}
       </div>
 
       <nav

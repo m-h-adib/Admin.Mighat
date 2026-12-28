@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { apiSession } from "@/lib/api/session";
 import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/admin/session";
 import { getUser } from "@/lib/admin/api/access";
@@ -9,6 +10,8 @@ import { ProfileForm } from "@/features/admin/profile/ProfileForm";
 export const metadata: Metadata = { title: "حساب کاربری من" };
 
 export default async function ProfilePage() {
+  const account = await apiSession();
+  if (account) return <PageHeader title={account.name} description="مدیر سامانه" />;
   const viewer = await requireViewer();
   const user = await getUser(viewer.id);
   if (!user) notFound();

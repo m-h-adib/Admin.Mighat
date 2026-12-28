@@ -12,17 +12,21 @@ import { GirihPattern } from "@/components/ornaments/GirihPattern";
 import { Star8Gem } from "@/components/ornaments/Star8";
 import { Wordmark } from "@/components/ornaments/Wordmark";
 import { LoginForm } from "@/features/auth/LoginForm";
+import { QueryProvider } from "@/components/QueryProvider";
+import { demoMode } from "@/lib/api/session";
+import { messageFor } from "@/lib/api/errors";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Panel");
   return { title: t("login.title") };
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/[locale]/login">) {
   const session = await getSession();
   if (session?.role === "participant" && (await getParticipant()))
     await redirect(roleHome.participant);
-  if (session?.role === "admin" && (await getViewer())) await redirect(roleHome.admin);
+  if (session?.role === "admin" && (!demoMode || (await getViewer())))
+    await redirect(roleHome.admin);
 
   const [locale, t, tCommon] = await Promise.all([
     getPageLocale(),
@@ -65,18 +69,25 @@ export default async function LoginPage() {
         <div className="mx-auto w-full max-w-sm motion-safe:animate-page-in lg:my-auto">
           <h1 className="text-3xl font-extrabold text-green-900 lg:text-4xl">{t("login.title")}</h1>
           <p className="mt-2 text-body text-ink-muted">{t("login.text")}</p>
-          <LoginForm
-            locale={locale}
-            className="mt-8"
-            labels={{
-              nationalId: t("login.nationalId"),
-              submit: t("login.submit"),
-              pending: t("login.pending"),
-              required: t("login.errors.required"),
-              short: t("login.errors.short"),
-              invalid: t("login.errors.invalid"),
-            }}
-          />
+          {(await searchParams).expired === "1" && (
+            <p role="alert" className="mt-3 text-caption text-danger">
+              {messageFor(401)}
+            </p>
+          )}
+          <QueryProvider>
+            <LoginForm
+              locale={locale}
+              className="mt-8"
+              labels={{
+                nationalId: t("login.nationalId"),
+                submit: t("login.submit"),
+                pending: t("login.pending"),
+                required: t("login.errors.required"),
+                short: t("login.errors.short"),
+                invalid: t("login.errors.invalid"),
+              }}
+            />
+          </QueryProvider>
         </div>
 
         <a

@@ -1,4 +1,6 @@
 import { type Metadata } from "next";
+import { demoMode } from "@/lib/api/session";
+import { Dashboard } from "@/features/admin/remote/Dashboard";
 import {
   ClipboardCheck,
   FileStack,
@@ -41,6 +43,7 @@ import { JudgeHome } from "@/features/admin/dashboard/JudgeHome";
 export const metadata: Metadata = { title: "پیشخوان" };
 
 export default async function DashboardPage({ searchParams }: PageProps<"/[locale]/admin">) {
+  if (!demoMode) return <Dashboard />;
   const viewer = await requireViewer();
   const festival = await getFestival();
   const editionId = readParam(await searchParams, "edition") ?? festival.currentEditionId;

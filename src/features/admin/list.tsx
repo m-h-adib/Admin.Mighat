@@ -98,7 +98,7 @@ export function FilterSelect({
 export function DateRangeFilter() {
   const { params, update } = useQueryState();
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       <DatePicker
         size="sm"
         aria-label="از تاریخ"
